@@ -1,0 +1,12 @@
+{
+  "name": "bloxradar",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Biblioteca de vídeos de Roblox do YouTube, com prompts para Picsart AI (sem API paga)",
+  "devDependencies": {
+    "@netlify/functions": "^2.8.0"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --no-warnings test/api.test.mjs"
+  }
+}

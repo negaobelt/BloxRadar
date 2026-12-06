@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100E1E">
+<title>BloxRadar · biblioteca de vídeos de Roblox</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧱%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#100E1E;--panel:#1A1730;--panel2:#262148;--line:#352E63;--tx:#F2EFFF;--mu:#A39CCB;--hot:#FF5A4D;--gold:#FFC93C;--cy:#37D4F0;--vio:#6C4DFF;--r:14px;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ink);color:var(--tx);font:15px/1.45 Figtree,system-ui,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3,.num{font-family:"Bricolage Grotesque",Figtree,sans-serif}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:20;background:rgba(16,14,30,.88);backdrop-filter:blur(14px);padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;max-width:1200px;margin:auto}
+.logo{display:flex;align-items:center;gap:8px;font:800 20px "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+.logo svg{width:28px;height:28px;stroke:none;fill:var(--hot)}
+form{flex:1;display:flex;gap:6px;min-width:0}
+form input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 14px;height:44px}
+form button{width:44px;height:44px;border-radius:12px;background:var(--vio);display:grid;place-items:center}
+.filters{display:flex;gap:8px;overflow-x:auto;max-width:1200px;margin:8px auto 0;padding-bottom:2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+.seg button,.filters select{padding:6px 12px;border-radius:999px;color:var(--mu);font-weight:600;font-size:13px;white-space:nowrap;min-height:34px}
+.seg button[aria-pressed=true]{background:var(--panel2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--vio)}
+.filters select{background:var(--panel);border:1px solid var(--line);color:var(--tx);flex:none}
+main{max-width:1200px;margin:auto;padding:16px 14px}
+h2{font-size:20px;margin:6px 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mu);font-size:13px;margin-bottom:12px}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin:0 -14px 14px;padding-inline:14px;scrollbar-width:none}
+.rail .card{flex:none;width:min(66vw,250px);scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.grid.wide{grid-template-columns:1fr}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}.grid.wide{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(5,1fr)}.grid.wide{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.thumb{position:relative;display:block;width:100%;aspect-ratio:9/14;background:var(--panel2)}
+.wide .thumb,.thumb.h{aspect-ratio:16/9}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.72);border-radius:6px;padding:1px 6px;font-size:12px;font-weight:600}
+.score{position:absolute;left:8px;top:8px;border-radius:8px;padding:2px 8px;font:800 14px "Bricolage Grotesque",sans-serif;background:var(--ink);color:var(--gold);border:1px solid var(--gold)}
+.score.hot{background:var(--hot);color:#fff;border-color:var(--hot)}
+.play{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:.15s}
+.play svg{width:44px;height:44px;fill:#fff;stroke:none;filter:drop-shadow(0 2px 6px #000a)}
+.thumb:hover .play{opacity:1}
+.body{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h3{font-size:14px;line-height:1.25;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ch,.meta{font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heat b{font:800 17px "Bricolage Grotesque",sans-serif;color:var(--gold)}
+.heat.hot b{color:var(--hot)}
+.heat small{color:var(--mu);font-size:11px;margin-left:4px}
+.heat i{display:block;height:5px;border-radius:9px;background:var(--panel2);margin-top:4px;overflow:hidden}
+.heat i u{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--hot));border-radius:9px}
+.acts{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+.copy{flex:1;height:44px;border-radius:10px;background:var(--vio);font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.ic{width:44px;height:44px;border-radius:10px;background:var(--panel2);display:grid;place-items:center;color:var(--tx)}
+.ic[aria-pressed=true]{color:var(--hot)}.ic[aria-pressed=true] svg{fill:var(--hot)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;min-height:40px}
+.chip small{color:var(--gold);margin-left:6px;font-weight:500}
+.btn{height:44px;padding:0 16px;border-radius:12px;background:var(--panel2);font-weight:600;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line)}
+.btn.p{background:var(--vio);border-color:var(--vio)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.empty,.err{border:1px dashed var(--line);border-radius:var(--r);padding:24px 16px;text-align:center;color:var(--mu)}
+.err{border-style:solid;border-color:var(--hot);text-align:left;color:var(--tx);background:var(--panel)}
+.err ol{padding-left:20px;margin:8px 0;color:var(--mu)}
+.sk{aspect-ratio:9/16;border-radius:var(--r);background:linear-gradient(100deg,var(--panel) 30%,var(--panel2) 50%,var(--panel) 70%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.hrow{display:flex;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px;margin-bottom:10px}
+.hrow img{width:64px;height:90px;object-fit:cover;border-radius:8px;flex:none}
+.hrow .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hrow h3{font-size:14px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hrow .acts{padding:0;margin-top:6px}.hrow .copy,.hrow .ic{height:40px}
+.tag{color:var(--cy);font-size:12px;font-weight:600}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+textarea,.fld{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;min-height:90px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sel{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px;align-items:center}
+.sel img{width:56px;height:80px;object-fit:cover;border-radius:8px}
+.pwrap{max-width:720px;margin:auto}
+nav{position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;background:rgba(26,23,48,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;font-weight:600;color:var(--mu);border-radius:10px;min-height:52px;position:relative}
+nav button[aria-current=page]{color:var(--tx)}
+nav button[aria-current=page] svg{stroke:var(--gold)}
+nav b{position:absolute;top:2px;left:58%;background:var(--hot);color:#fff;border-radius:9px;font-size:10px;padding:0 5px}
+@media(min-width:900px){nav{top:0;right:auto;width:88px;flex-direction:column;justify-content:flex-start;gap:6px;padding-top:80px;border-top:0;border-right:1px solid var(--line)}body{padding:0 0 0 88px}}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--tx);padding:0;width:min(94vw,420px);max-height:94vh;overflow:auto}
+dialog::backdrop{background:rgba(5,4,14,.8)}
+.pl{aspect-ratio:9/16;max-height:62vh;width:100%;background:#000;display:block}.pl.h{aspect-ratio:16/9}
+.dbody{padding:12px;display:flex;flex-direction:column;gap:8px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--tx);color:var(--ink);font-weight:700;padding:10px 18px;border-radius:999px;opacity:0;transition:.2s;z-index:60;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="logo"><svg viewBox="0 0 32 32"><path d="M3 12h26v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><rect x="7" y="5" width="6" height="8" rx="1.5"/><rect x="19" y="5" width="6" height="8" rx="1.5"/></svg>BloxRadar</div>
+  <form id="sf"><input id="q" type="text" inputmode="url" autocomplete="off" placeholder="Cole o link do vídeo" aria-label="Link do vídeo do YouTube" enterkeyhint="go"><button aria-label="Adicionar à biblioteca"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>
+ </div>
+ <div class="filters" id="filters"></div>
+</header>
+<main>
+ <section id="v-lib"></section>
+ <section id="v-fav" hidden></section>
+ <section id="v-hist" hidden></section>
+ <section id="v-prompt" hidden></section>
+</main>
+<nav id="nav"></nav>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const I={
+ heart:'<path d="M12 21s-7-4.6-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.4-9.3 9-9.3 9z"/>',
+ spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>',
+ copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+ trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ play:'<path d="M8 5v14l11-7z"/>'
+};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let fav=LS.get('bx_fav',[]),hist=LS.get('bx_hist',[]),F=Object.assign({format:'all',order:'added'},LS.get('bx_f2',{})),lib=LS.get('bx_lib',[]);
+let cur=null,view='lib',lq='',editId=null;
+const db=new Map();
+const NF=new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=v=>v.isShort?`https://www.youtube.com/shorts/${v.id}`:`https://www.youtube.com/watch?v=${v.id}`;
+const dur=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function ago(d){const m=(Date.now()-new Date(d))/6e4;if(String(d).length===10&&m<1440)return'hoje';if(m<60)return`há ${Math.max(1,Math.round(m))} min`;if(m<1440)return`há ${Math.round(m/60)} h`;const n=Math.round(m/1440);return`há ${n} ${n>1?'dias':'dia'}`}
+function toast(t,ms=1800){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms)}
+async function copy(t,msg='Link copiado'){try{await navigator.clipboard.writeText(t)}catch{const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.append(x);x.select();document.execCommand('copy');x.remove()}toast(msg)}
+const keep=()=>{LS.set('bx_fav',fav);LS.set('bx_hist',hist);LS.set('bx_f2',F);LS.set('bx_lib',lib)};
+const isFav=id=>fav.some(v=>v.id===id);
+function log(v,action,prompt){hist=[{id:v.id,v,action,ts:Date.now(),prompt:prompt||(hist.find(h=>h.id===v.id)||{}).prompt},...hist.filter(h=>h.id!==v.id)].slice(0,100);keep();nav()}
+function toggleFav(v){fav=isFav(v.id)?fav.filter(x=>x.id!==v.id):[{...v,savedAt:Date.now()},...fav];keep();toast(isFav(v.id)?'Salvo nos favoritos':'Removido dos favoritos');nav();if(view==='fav')render()}
+
+/* ---------- Biblioteca ---------- */
+const ID=/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|embed\/|live\/|v\/))([\w-]{11})/i;
+function parseLinks(t){const out=[],seen=new Set();for(const k of String(t).split(/[\s,]+/)){const m=ID.exec(k);if(m&&!seen.has(m[1])){seen.add(m[1]);out.push({id:m[1],isShort:/\/shorts\//i.test(k)})}}return out}
+function met(v){if(v.views==null||!v.publishedAt)return null;const t=Date.parse(v.publishedAt);if(isNaN(t))return null;const hrs=Math.max((Date.now()-t)/36e5,1),vph=v.views/hrs,g=Math.min(1,Math.log10(1+vph)/4.5),r=Math.max(0,1-hrs/720);return{vph:Math.round(vph),score:Math.round(100*(.85*g+.15*r))}}
+const info=v=>[v.channel,v.views!=null&&NF.format(v.views)+' views',met(v)&&NF.format(met(v).vph)+' views/h'].filter(Boolean).join(' · ');
+function card(v){
+ db.set(v.id,v);const m=met(v),hot=m&&m.score>=75,tier=!m?'':m.score>=75?'Explosivo':m.score>=55?'Subindo':'Estável';
+ const title=v.title||(v.loading?'Carregando dados…':'Sem título · abra e toque em Editar');
+ const meta=[v.views!=null&&NF.format(v.views)+' views',v.publishedAt&&ago(v.publishedAt)].filter(Boolean).join(' · ')||'Views e data não informadas';
+ return `<article class="card" data-id="${v.id}">
+ <button class="thumb ${v.isShort?'':'h'}" data-a="view" aria-label="Assistir: ${esc(title)}"><img src="${esc(v.thumb)}" alt="" loading="lazy">${m?`<span class="score ${hot?'hot':''}">${m.score}</span>`:''}${v.duration?`<span class="dur">${dur(v.duration)}</span>`:''}<span class="play">${ic('play')}</span></button>
+ <div class="body"><h3>${esc(title)}</h3><p class="ch">${esc(v.channel||'Canal não informado')}</p><p class="meta">${meta}</p>
+ ${m?`<div class="heat ${hot?'hot':''}"><b>${NF.format(m.vph)}</b><small>views/h · ${tier}</small><i><u style="width:${m.score}%"></u></i></div>`:''}
+ <div class="acts"><button class="copy" data-a="copy">${ic('copy')}Copiar link</button><button class="ic" data-a="fav" aria-pressed="${isFav(v.id)}" aria-label="Favoritar">${ic('heart')}</button><button class="ic" data-a="prompt" aria-label="Criar prompt">${ic('spark')}</button></div></div></article>`}
+const grid=a=>`<div class="grid">${a.map(card).join('')}</div>`;
+const TABS=[['lib','Biblioteca','grid'],['fav','Favoritos','heart'],['hist','Histórico','clock'],['prompt','Prompt','spark']];
+function nav(){$('#nav').innerHTML=TABS.map(([k,l,i])=>`<button data-a="nav" data-to="${k}" ${view===k?'aria-current="page"':''}>${ic(i)}${l}${k==='fav'&&fav.length?`<b>${fav.length}</b>`:''}</button>`).join('')}
+function filters(){
+ const seg=(k,o)=>`<div class="seg" role="group">${o.map(([v,l])=>`<button data-a="f" data-k="${k}" data-v="${v}" aria-pressed="${F[k]===v}">${l}</button>`).join('')}</div>`;
+ $('#filters').innerHTML=seg('format',[['all','Todos'],['shorts','Shorts']])+seg('order',[['added','Adicionados'],['viral','Mais virais'],['views','Mais views']])}
+function go(v){view=v;['lib','fav','hist','prompt'].forEach(k=>$('#v-'+k).hidden=k!==v);$('#filters').hidden=v!=='lib';nav();render();scrollTo(0,0)}
+function render(){({lib:rLib,fav:rFav,hist:rHist,prompt:rPrompt})[view]()}
+function libList(){
+ const a=lib.filter(v=>(F.format==='all'||v.isShort)&&(!lq||`${v.title} ${v.channel}`.toLowerCase().includes(lq)));
+ const sc=v=>met(v)?.score??-1,vw=v=>v.views??-1;
+ if(F.order==='viral')a.sort((x,y)=>sc(y)-sc(x));else if(F.order==='views')a.sort((x,y)=>vw(y)-vw(x));
+ return a}
+function drawLib(){const a=libList();$('#lib-grid').innerHTML=a.length?grid(a):`<div class="empty">${lib.length?'Nenhum vídeo com esses filtros.':'Cole um link do YouTube no campo acima. Título, canal e miniatura são preenchidos sozinhos quando possível.'}</div>`}
+function rLib(){
+ const top=lib.filter(v=>met(v)).sort((a,b)=>met(b).vph-met(a).vph).slice(0,4);
+ $('#v-lib').innerHTML=`<h2>Sua biblioteca</h2><p class="sub">${lib.length} ${lib.length===1?'vídeo salvo':'vídeos salvos'} neste aparelho. Views e data só aparecem se forem encontrados ou informados por você.</p>
+ <div class="row" style="margin-top:0"><button class="btn p" data-a="pastecb">${ic('copy')}Colar link</button><button class="btn" data-a="add">${ic('plus')}Adicionar manualmente</button></div>
+ ${top.length>1?`<h2>Maior crescimento</h2><p class="sub">Calculado com as views e datas da sua biblioteca.</p><div class="rail">${top.map(card).join('')}</div>`:''}
+ <input class="fld" id="lf" type="search" placeholder="Filtrar a biblioteca" value="${esc(lq)}" aria-label="Filtrar biblioteca" style="margin-bottom:12px"><div id="lib-grid"></div>`;
+ drawLib()}
+async function addLinks(text){
+ const ps=parseLinks(text);if(!ps.length)return toast('Nenhum link do YouTube encontrado');
+ const fresh=ps.filter(p=>!lib.some(v=>v.id===p.id));if(!fresh.length)return toast('Esse vídeo já está na biblioteca');
+ const vs=fresh.map(p=>({id:p.id,title:'',channel:'',thumb:`https://i.ytimg.com/vi/${p.id}/hqdefault.jpg`,isShort:p.isShort,addedAt:Date.now(),loading:true}));
+ lib=[...vs,...lib];keep();go('lib');
+ await Promise.all(vs.map(async v=>{try{const r=await fetch('/api/meta?id='+v.id);if(r.ok){const d=await r.json();for(const k of ['title','channel','views','publishedAt','duration'])if(d[k]!=null&&d[k]!=='')v[k]=d[k];if(String(d.thumb||'').startsWith('https://i.ytimg.com/'))v.thumb=d.thumb}}catch{}v.loading=false}));
+ keep();rLib();
+ const noTitle=vs.filter(v=>!v.title).length,noStats=vs.filter(v=>v.title&&(v.views==null||!v.publishedAt)).length;
+ if(vs.length===1&&noTitle){toast('Não achei os dados públicos. Preencha manualmente.',3500);openEdit(vs[0])}
+ else toast(noTitle?`${noTitle} sem dados: abra o vídeo e toque em Editar`:noStats?`Adicionado. Views/data não encontrados: toque em Editar para informar`:'Adicionado à biblioteca',3200)}
+function openEdit(v){
+ editId=v?v.id:null;const d=$('#dlg');v=v||{};
+ d.innerHTML=`<div class="dbody"><h3 style="font-size:17px">${editId?'Editar vídeo':'Adicionar manualmente'}</h3><p class="sub" style="margin:0">Preencha só o que você sabe. O que ficar vazio aparece como “não informado”.</p>
+ <label for="e-link">Link do YouTube</label><input class="fld" id="e-link" value="${editId?esc(url(v)):''}" ${editId?'readonly':''} placeholder="https://www.youtube.com/shorts/…">
+ <label for="e-title">Título</label><input class="fld" id="e-title" value="${esc(v.title)}">
+ <label for="e-ch">Canal</label><input class="fld" id="e-ch" value="${esc(v.channel)}">
+ <div class="two"><div><label for="e-views">Visualizações</label><input class="fld" id="e-views" inputmode="numeric" value="${v.views!=null?v.views:''}"></div><div><label for="e-date">Data de publicação</label><input class="fld" id="e-date" type="date" value="${esc(String(v.publishedAt||'').slice(0,10))}"></div>
+ <div><label for="e-dur">Duração (m:ss)</label><input class="fld" id="e-dur" placeholder="0:42" value="${v.duration?dur(v.duration):''}"></div><div><label for="e-type">Tipo</label><select class="fld" id="e-type"><option value="1" ${v.isShort?'selected':''}>Short</option><option value="0" ${v.isShort?'':'selected'}>Vídeo</option></select></div></div>
+ <div class="row"><button class="btn p" data-a="saveedit">Salvar</button><button class="btn" data-a="close">Cancelar</button></div></div>`;
+ if(!d.open)d.showModal()}
+function saveEdit(){
+ const g=i=>$('#'+i).value.trim();let id=editId,p;
+ if(!id){p=parseLinks(g('e-link'))[0];if(!p)return toast('Cole um link válido do YouTube');id=p.id;if(lib.some(x=>x.id===id))return toast('Esse vídeo já está na biblioteca')}
+ if(!g('e-title'))return toast('Informe o título');
+ const vw=g('e-views').replace(/[.,\s]/g,'');if(vw&&!/^\d+$/.test(vw))return toast('Visualizações: use só números');
+ const dm=/^(\d+):(\d{1,2})$/.exec(g('e-dur')),ds=/^\d+$/.test(g('e-dur'))?+g('e-dur'):null;
+ const old=lib.find(x=>x.id===id)||{id,thumb:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`,addedAt:Date.now()};
+ const n={...old,loading:false,title:g('e-title'),channel:g('e-ch'),views:vw?+vw:null,publishedAt:/^\d{4}-\d{2}-\d{2}$/.test(g('e-date'))?g('e-date'):null,duration:dm?+dm[1]*60+ +dm[2]:ds,isShort:g('e-type')==='1'||!!(p&&p.isShort)};
+ lib=lib.some(x=>x.id===id)?lib.map(x=>x.id===id?n:x):[n,...lib];
+ fav=fav.map(x=>x.id===id?{...x,...n}:x);hist=hist.map(x=>x.id===id?{...x,v:{...x.v,...n}}:x);if(cur&&cur.id===id)cur={...cur,...n};
+ keep();$('#dlg').close();nav();toast('Vídeo salvo');render()}
+
+/* ---------- Favoritos & Histórico ---------- */
+function rFav(){
+ $('#v-fav').innerHTML=`<h2>Favoritos</h2><p class="sub">Salvos neste aparelho.</p>`+(fav.length?`<div class="row"><button class="btn p" data-a="copyall">${ic('copy')}Copiar todos os links</button><button class="btn" data-a="clearfav">Limpar lista</button></div>${grid(fav)}`:`<div class="empty">Toque no coração de um vídeo para salvá-lo aqui.</div>`)}
+function rHist(){
+ const L={copy:'Link copiado',view:'Assistido',prompt:'Prompt criado'};
+ $('#v-hist').innerHTML=`<h2>Histórico</h2><p class="sub">Vídeos que você copiou, assistiu ou usou em um prompt.</p>`+(hist.length?`<div class="row"><button class="btn" data-a="clearhist">Limpar histórico</button></div>`+hist.map(h=>{db.set(h.id,h.v);return `<div class="hrow" data-id="${h.id}"><img src="${esc(h.v.thumb)}" alt="" loading="lazy"><div class="t"><h3>${esc(h.v.title)}</h3><span class="tag">${L[h.action]} · ${ago(h.ts)}</span><div class="acts"><button class="copy" data-a="copy">${ic('copy')}Link</button>${h.prompt?`<button class="ic" data-a="cpprompt" aria-label="Copiar último prompt">${ic('spark')}</button>`:`<button class="ic" data-a="prompt" aria-label="Criar prompt">${ic('spark')}</button>`}<button class="ic" data-a="fav" aria-pressed="${isFav(h.id)}" aria-label="Favoritar">${ic('heart')}</button></div></div></div>`}).join(''):`<div class="empty">Seu histórico aparece aqui.</div>`)}
+
+/* ---------- Prompt para o Picsart AI ---------- */
+const ST=[['3D estilo Roblox, personagens blocados','Roblox-style 3D animation with blocky characters'],['Animação 3D colorida','colorful 3D animation'],['Realista cinematográfico','cinematic and realistic'],['Cartoon 2D','2D cartoon'],['Anime','anime'],['Pixel art','pixel art']];
+const PC=[['calmo e fluido','calm and smooth'],['dinâmico, com cortes rápidos','dynamic, with fast cuts'],['muito rápido e caótico','very fast and chaotic']];
+const FM=[['vertical 9:16','vertical 9:16'],['horizontal 16:9','horizontal 16:9'],['quadrado 1:1','square 1:1']];
+const opt=(a,sel)=>a.map((x,i)=>`<option value="${i}" ${i===sel?'selected':''}>${x[0]}</option>`).join('');
+function rPrompt(){
+ const el=$('#v-prompt');
+ if(!cur){el.innerHTML=`<div class="pwrap"><h2>Prompt para o Picsart AI</h2><div class="empty">Escolha um vídeo na Biblioteca e toque em ${ic('spark')} para montar o prompt.</div></div>`;return}
+ const old=el.querySelector('#p-idea')?.value||'';const sameVid=el.dataset.vid===cur.id;
+ el.dataset.vid=cur.id;
+ el.innerHTML=`<div class="pwrap"><h2>Prompt para o Picsart AI</h2><p class="sub">Descreva o que quer mudar. O prompt se atualiza enquanto você escolhe.</p>
+ <div class="sel" data-id="${cur.id}"><img src="${esc(cur.thumb)}" alt=""><div style="min-width:0;flex:1"><h3 style="font-size:14px">${esc(cur.title)}</h3><p class="ch">${esc(info(cur))}</p><div class="row" style="margin:8px 0 0"><button class="btn p" data-a="copy" style="height:40px">${ic('copy')}Copiar link</button><button class="btn" data-a="view" style="height:40px">${ic('play')}Assistir</button></div></div></div>
+ <label for="p-idea">O que você quer modificar ou recriar?</label><textarea id="p-idea" placeholder="Ex.: mesma ideia, mas com um cachorro gigante perseguindo o jogador num obby de lava"></textarea>
+ <div class="two"><div><label for="p-style">Estilo</label><select class="fld" id="p-style">${opt(ST,0)}</select></div><div><label for="p-fmt">Formato</label><select class="fld" id="p-fmt">${opt(FM,cur.isShort?0:1)}</select></div>
+ <div><label for="p-dur">Duração</label><select class="fld" id="p-dur"><option>5</option><option selected>10</option><option>15</option></select></div><div><label for="p-pace">Ritmo</label><select class="fld" id="p-pace">${opt(PC,1)}</select></div></div>
+ <div class="two"><div><label for="p-lang">Idioma do prompt</label><select class="fld" id="p-lang"><option value="pt">Português</option><option value="en">Inglês</option></select></div><div><label for="p-ref">Link de referência</label><select class="fld" id="p-ref"><option value="1">Incluir no prompt</option><option value="0">Não incluir</option></select></div></div>
+ <label for="p-out">Prompt pronto (você pode editar)</label><textarea id="p-out" style="min-height:230px"></textarea>
+ <div class="row"><button class="btn p" data-a="cpprompt">${ic('copy')}Copiar prompt</button><button class="btn" data-a="cpboth">Copiar link + prompt</button><a class="btn" href="https://picsart.com" target="_blank" rel="noopener">Abrir Picsart</a></div>
+ <p class="sub">O Picsart não tem integração automática: cole o prompt (e o link, se a ferramenta aceitar) lá. Use o vídeo como inspiração e crie personagens e cenas originais.</p></div>`;
+ if(sameVid)$('#p-idea').value=old;
+ buildPrompt()}
+function buildPrompt(){
+ const v=cur,g=id=>$('#'+id).value,en=g('p-lang')==='en',L=en?1:0,idea=g('p-idea').trim();
+ const t=en?
+ `Create a ${g('p-dur')}-second ${FM[g('p-fmt')][1]} video in ${ST[g('p-style')][1]} style, inspired by a viral Roblox video.\n\nReference: "${v.title||'sem título'}" ${v.channel?`(channel ${v.channel})`:''}.${g('p-ref')==='1'?`\nLink: ${url(v)}`:''}\n\nIdea to recreate: ${idea||'the same premise and hook as the reference video'}.\n\nDirection:\n- Pacing: ${PC[g('p-pace')][1]}.\n- A strong hook in the first 2 seconds.\n- A twist or surprise before the end.\n- Original characters, scenery and names: do not copy brands, logos or other creators.\n- No on-screen text unless needed.`:
+ `Crie um vídeo de ${g('p-dur')} segundos, formato ${FM[g('p-fmt')][0]}, no estilo ${ST[g('p-style')][0]}, inspirado em um vídeo de Roblox que viralizou.\n\nReferência: "${v.title||'sem título'}" ${v.channel?`(canal ${v.channel})`:''}.${g('p-ref')==='1'?`\nLink: ${url(v)}`:''}\n\nIdeia a recriar: ${idea||'a mesma premissa e o mesmo gancho do vídeo de referência'}.\n\nDireção:\n- Ritmo: ${PC[g('p-pace')][0]}.\n- Gancho forte nos 2 primeiros segundos.\n- Uma virada ou surpresa antes do final.\n- Personagens, cenário e nomes originais: não copiar marcas, logos nem outros criadores.\n- Sem texto na tela, a menos que seja necessário.`;
+ $('#p-out').value=t}
+
+/* ---------- Player ---------- */
+function openPlayer(v){
+ const d=$('#dlg');db.set(v.id,v);
+ d.innerHTML=`<iframe class="pl ${v.isShort?'':'h'}" src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+ <div class="dbody" data-id="${v.id}"><h3 style="font-size:15px">${esc(v.title||'Sem título')}</h3><p class="ch">${esc(info(v)||'Dados não informados')}</p>
+ <div class="acts"><button class="copy" data-a="copy">${ic('copy')}Copiar link</button><button class="ic" data-a="fav" aria-pressed="${isFav(v.id)}" aria-label="Favoritar">${ic('heart')}</button><button class="ic" data-a="prompt" aria-label="Criar prompt">${ic('spark')}</button></div>
+ <a class="btn" href="${url(v)}" target="_blank" rel="noopener" style="justify-content:center">Abrir no YouTube</a>
+ <div class="row" style="margin:0"><button class="btn" data-a="edit" style="flex:1;justify-content:center">Editar dados</button><button class="btn" data-a="del" style="flex:1;justify-content:center">Remover</button></div><button class="btn" data-a="close">Fechar</button></div>`;
+ d.showModal();log(v,'view')}
+$('#dlg').addEventListener('close',()=>$('#dlg').innerHTML='');
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT')return;
+ const a=b.dataset.a,v=db.get(b.closest('[data-id]')?.dataset.id);
+ if(a==='nav')return go(b.dataset.to);
+ if(a==='f'){F[b.dataset.k]=b.dataset.v;keep();filters();return rLib()}
+ if(a==='close')return $('#dlg').close();
+ if(a==='add')return openEdit();
+ if(a==='edit'&&v)return openEdit(v);
+ if(a==='saveedit')return saveEdit();
+ if(a==='del'&&v&&confirm('Remover da biblioteca? Favoritos e histórico continuam salvos.')){lib=lib.filter(x=>x.id!==v.id);keep();$('#dlg').close();render();return toast('Removido da biblioteca')}
+ if(a==='pastecb'){const r=navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject();r.then(t=>parseLinks(t).length?addLinks(t):toast('Não há link do YouTube copiado')).catch(()=>toast('Não consegui ler a área de transferência. Cole no campo do topo.',3000));return}
+ if(a==='copy'&&v){copy(url(v));log(v,'copy');if(view==='hist')rHist();return}
+ if(a==='fav'&&v){toggleFav(v);document.querySelectorAll(`[data-id="${v.id}"] [data-a=fav]`).forEach(x=>x.setAttribute('aria-pressed',isFav(v.id)));return}
+ if(a==='view'&&v)return openPlayer(v);
+ if(a==='prompt'&&v){cur=v;if($('#dlg').open)$('#dlg').close();log(v,'prompt');return go('prompt')}
+ if(a==='copyall')return copy(fav.map(v=>`${v.title}\n${url(v)}`).join('\n\n'),`${fav.length} links copiados`);
+ if(a==='clearfav'&&confirm('Remover todos os favoritos?')){fav=[];keep();nav();rFav()}
+ if(a==='clearhist'&&confirm('Limpar o histórico?')){hist=[];keep();rHist()}
+ if(a==='cpprompt'){const onForm=view==='prompt'&&$('#p-out'),t=onForm?$('#p-out').value:(hist.find(h=>h.id===v?.id)||{}).prompt;if(!t)return;if(onForm)log(cur,'prompt',t);return copy(t,'Prompt copiado')}
+ if(a==='cpboth'){const t=`${url(cur)}\n\n${$('#p-out').value}`;log(cur,'prompt',$('#p-out').value);return copy(t,'Link e prompt copiados')}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='lf'){lq=e.target.value.trim().toLowerCase();drawLib();return}
+ if(e.target.closest('#v-prompt')&&e.target.id!=='p-out')buildPrompt()});
+$('#sf').addEventListener('submit',e=>{e.preventDefault();const t=$('#q').value;if(!t.trim())return toast('Cole um link do YouTube');$('#q').value='';addLinks(t)});
+$('#q').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(parseLinks(t).length){e.preventDefault();addLinks(t)}});
+
+filters();nav();rLib();
+</script>
+</body>
+</html>
